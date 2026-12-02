@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2026 연말정산 환급 미리보기 | 13월의 월급 얼마 받을까</title>
+<meta name="description" content="연봉, 카드 사용액, 연금저축·IRP, 의료비만 넣으면 2026년 귀속 연말정산 환급액(또는 추가 납부액)을 미리 계산합니다.">
+<meta property="og:title" content="2026 연말정산 환급 미리보기"><meta property="og:description" content="13월의 월급일까, 13월의 세금일까? 1분 계산">
+<link rel="stylesheet" href="../lib/ui.css"></head>
+<body><main>
+<h1>2026 연말정산<br>환급 미리보기</h1>
+<p class="lead">13월의 월급일까, 토해낼까? 12월이 바꿀 수 있는 마지막 달이에요.</p>
+<section class="card">
+  <label for="sal">올해 총급여 (연봉, 비과세 제외)</label>
+  <div class="row"><input id="sal" inputmode="numeric" placeholder="5000"><span>만원</span></div>
+  <div class="grid2">
+    <div><label for="dep">부양가족 (본인 포함)</label>
+    <div class="row"><select id="dep"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><span>명</span></div></div>
+    <div><label for="kid">그중 8세 이상 자녀</label>
+    <div class="row"><select id="kid"><option>0</option><option>1</option><option>2</option><option>3</option></select><span>명</span></div></div>
+  </div>
+  <div class="grid2">
+    <div><label for="cc">신용카드 사용액</label><div class="row"><input id="cc" inputmode="numeric" placeholder="1500"><span>만원</span></div></div>
+    <div><label for="dc">체크카드·현금영수증</label><div class="row"><input id="dc" inputmode="numeric" placeholder="300"><span>만원</span></div></div>
+  </div>
+  <div class="grid2">
+    <div><label for="ps">연금저축 납입</label><div class="row"><input id="ps" inputmode="numeric" placeholder="0"><span>만원</span></div></div>
+    <div><label for="irp">IRP 납입</label><div class="row"><input id="irp" inputmode="numeric" placeholder="0"><span>만원</span></div></div>
+  </div>
+  <details>
+    <summary>보험료·의료비·이미 낸 세금 (선택)</summary>
+    <div class="grid2">
+      <div><label for="pi">보장성 보험료</label><div class="row"><input id="pi" inputmode="numeric" placeholder="0"><span>만원</span></div></div>
+      <div><label for="med">의료비</label><div class="row"><input id="med" inputmode="numeric" placeholder="0"><span>만원</span></div></div>
+    </div>
+    <label for="paid">올해 월급에서 떼인 소득세 합계</label>
+    <div class="row"><input id="paid" inputmode="numeric" placeholder="모르면 비워두세요 (자동 추정)"><span>만원</span></div>
+    <div class="hint">급여명세서의 '소득세'를 1~12월 합친 금액이에요. 지방소득세는 빼고 넣어요.</div>
+  </details>
+</section>
+<section class="card" aria-live="polite">
+  <div class="k" id="label">예상 환급액 (지방소득세 포함)</div>
+  <div class="big" id="res">0원</div>
+  <div class="k" id="sub"></div>
+  <table id="tbl"></table>
+  <div id="tips"></div>
+</section>
+<button class="share" id="shareBtn">친구에게 공유하기</button>
+<section class="card note" style="margin-top:12px">
+  <b>계산 기준</b><br>
+  · 2026년 귀속 근로소득 기준: 근로소득공제, 기본공제 1인 150만원, 4대보험 공제, 신용카드 등 소득공제(총급여 25% 초과분, 신용 15%·체크 30%), 근로소득세액공제, 자녀세액공제(8세 이상 첫째 25만·둘째 30만·셋째 40만), 연금계좌·보장성보험·의료비 세액공제, 표준세액공제 중 유리한 쪽.<br>
+  · 전통시장·대중교통 추가공제, 자녀 수에 따른 카드 한도 확대, 교육비·월세·기부금·주택자금은 반영하지 않아 실제 환급이 더 클 수 있어요.<br>
+  · 떼인 세금을 비우면 4대보험만 공제된 월급 기준으로 추정해요.<br>
+  · 참고용 계산기예요. 정확한 금액은 홈택스 연말정산 미리보기로 확인하세요.
+</section>
+<footer>만든 사람: <a href="https://blog.naver.com/arthas530" target="_blank" rel="noopener">연필 차장의 행복 계산 일지</a></footer>
+</main>
+<script src="../lib/tax2026.js"></script><script src="../lib/common.js"></script>
+<script>
+const ids=['sal','dep','kid','cc','dc','ps','irp','pi','med','paid'];
+function inputs(){
+  const s=U.num('sal')*1e4, dep=+U.$('dep').value, kid=Math.min(+U.$('kid').value,dep-1);
+  const ins=Tax2026.insurance(s/12);
+  return {salary:s,dependents:dep,kids8:kid,insAnnual:ins.total*12,npAnnual:ins.np*12,
+    credit:U.num('cc')*1e4,debit:U.num('dc')*1e4,pension:U.num('ps')*1e4,irp:U.num('irp')*1e4,
+    protIns:U.num('pi')*1e4,medical:U.num('med')*1e4};
+}
+function render(){
+  const o=inputs();
+  if(!o.salary){U.$('res').textContent='0원';U.$('sub').textContent='총급여를 입력하세요.';U.$('tbl').innerHTML='';U.$('tips').innerHTML='';U.sync(ids);return}
+  const r=Tax2026.annualTax(o);
+  let paid=U.num('paid')*1e4, est=false;
+  if(!paid){paid=Tax2026.takeHome({monthly:o.salary/12,nontax:0,dependents:o.dependents,kids8:o.kids8}).incomeTax*12;est=true}
+  const diff=(paid-r.tax)*1.1;
+  U.$('label').textContent=diff>=0?'예상 환급액 (지방소득세 포함)':'예상 추가 납부액 (지방소득세 포함)';
+  U.$('res').textContent=U.won(Math.abs(diff));U.$('res').className='big '+(diff>=0?'plus':'minus');
+  U.$('sub').textContent=`결정세액 ${U.won(r.total)} · 낸 세금 ${U.won(paid*1.1)}${est?' (추정)':''} · ${r.method} 적용`;
+  U.$('tbl').innerHTML=`<tr><td>과세표준</td><td>${U.won(r.base)}</td></tr><tr><td>산출세액</td><td>${U.won(r.calc)}</td></tr>
+   <tr><td>카드 소득공제</td><td>${U.won(r.cardDed)}</td></tr><tr><td>결정세액 (국세)</td><td>${U.won(r.tax)}</td></tr>`;
+  // 12월 팁: 연금 900만 채우기, 카드 문턱
+  const tips=[];
+  const room=Math.max(0,9e6-Math.min(o.pension,6e6)-o.irp);
+  if(room>0&&r.tax>0){
+    const r2=Tax2026.annualTax({...o,irp:o.irp+room});
+    const more=(r.tax-r2.tax)*1.1;
+    if(more>0)tips.push(`12월 31일까지 연금저축·IRP에 <b>${U.man(room)}</b>을 더 넣으면 <b>${U.won(more)}</b>을 더 돌려받아요. (55세 전 해지하면 토해내요)`);
+  }
+  const thr=o.salary*0.25, used=o.credit+o.debit;
+  if(used<thr)tips.push(`카드 사용액이 총급여의 25%(<b>${U.man(thr)}</b>)를 넘어야 카드 공제가 시작돼요. 지금은 <b>${U.man(thr-used)}</b> 모자라요.`);
+  else if(o.credit>thr&&r.cardDed<(o.salary<=7e7?3e6:2.5e6))tips.push(`문턱(${U.man(thr)})은 넘었어요. 남은 기간엔 공제율이 2배인 <b>체크카드</b>를 쓰는 게 유리해요.`);
+  if(r.tax===0)tips.push('결정세액이 0원이라 공제를 더 늘려도 환급이 늘지 않아요.');
+  U.$('tips').innerHTML=tips.map(t=>`<div class="boost">${t}</div>`).join('');
+  U.sync(ids);
+}
+const p=U.bind(ids,render);if(p.get('pi')||p.get('med')||p.get('paid'))document.querySelector('details').open=true;
+U.share('2026 연말정산 환급 미리보기','13월의 월급 얼마? 1분 계산');render();
+</script></body></html>
