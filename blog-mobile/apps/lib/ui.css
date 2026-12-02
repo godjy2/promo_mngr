@@ -1,0 +1,32 @@
+:root{--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#6b7684;--line:#e5e8eb;--pri:#1f3a5f;--acc:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:480px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:22px;line-height:1.35;margin:8px 4px 4px}
+.lead{color:var(--sub);font-size:14px;margin:0 4px 18px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--sub);margin:14px 0 6px}
+label:first-child{margin-top:0}
+.row{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:#fff}
+.row:focus-within{border-color:var(--pri)}
+.row input,.row select{flex:1;border:0;outline:0;font-size:18px;padding:12px 0;background:transparent;min-width:0;font-weight:600;font-family:inherit}
+.row span{color:var(--sub);font-size:15px}
+.hint{font-size:12px;color:var(--sub);margin-top:4px}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;color:var(--pri);font-weight:600}
+.big{font-size:32px;font-weight:800;letter-spacing:-.5px;margin:4px 0}
+.big.plus{color:#0e9f6e}.big.minus{color:#e5484d}
+.k{font-size:14px;color:var(--sub)}
+.boost{background:#fff7e6;border:1.5px solid #fde3b0;border-radius:14px;padding:14px;margin-top:14px;font-size:15px;line-height:1.5}
+.boost b{color:#b45309}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:600}
+.note{font-size:12px;color:var(--sub);line-height:1.6}
+.share{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:700;background:var(--pri);color:#fff;margin-top:4px;font-family:inherit}
+footer{text-align:center;font-size:12px;color:var(--sub);margin-top:16px}
+footer a{color:var(--sub)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2>div{min-width:0}
+.grid2 label,.grid2 label:first-child{margin-top:14px}
+.row select{appearance:none;-webkit-appearance:none}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2026 월급 실수령액 계산기 | 4대보험·세금 공제 후 통장에 들어오는 돈</title>
+<meta name="description" content="세전 월급만 넣으면 2026년 요율(국민연금 9.5%, 건강보험 7.19%)로 4대보험과 소득세를 빼고 실제 받는 돈을 계산합니다.">
+<meta property="og:title" content="2026 월급 실수령액 계산기"><meta property="og:description" content="국민연금 9.5% 인상 반영, 내 통장에 들어오는 돈은?">
+<link rel="stylesheet" href="../lib/ui.css"></head>
+<body><main>
+<h1>2026 월급<br>실수령액 계산기</h1>
+<p class="lead">국민연금 9.5%, 건강보험 7.19% 등 2026년 요율 반영</p>
+<section class="card">
+  <label for="m">세전 월급 (비과세 포함)</label>
+  <div class="row"><input id="m" inputmode="numeric" placeholder="350"><span>만원</span></div>
+  <div class="hint">연봉이면 12로 나눠서 넣어요. 연봉 4,200만원 → 350만원</div>
+  <label for="nt">비과세 (식대 등)</label>
+  <div class="row"><input id="nt" inputmode="numeric" value="20"><span>만원</span></div>
+  <div class="grid2">
+    <div><label for="dep">부양가족 (본인 포함)</label>
+    <div class="row"><select id="dep"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><span>명</span></div></div>
+    <div><label for="kid">그중 8~20세 자녀</label>
+    <div class="row"><select id="kid"><option>0</option><option>1</option><option>2</option><option>3</option></select><span>명</span></div></div>
+  </div>
+</section>
+<section class="card" aria-live="polite">
+  <div class="k">한 달 실수령액</div>
+  <div class="big" id="net">0원</div>
+  <div class="k" id="sub"></div>
+  <table id="tbl"></table>
+  <div id="tip"></div>
+</section>
+<button class="share" id="shareBtn">친구에게 공유하기</button>
+<section class="card note" style="margin-top:12px">
+  <b>계산 기준 (2026년)</b><br>
+  · 국민연금 4.75% (기준소득월액 41만~659만원, 2026년 7월~)<br>
+  · 건강보험 3.595%, 장기요양 = 건강보험료 × 13.14%, 고용보험 0.9%<br>
+  · 소득세는 연간 세액을 12로 나눈 근사치예요. 회사가 쓰는 근로소득 간이세액표와 몇천 원 차이가 날 수 있어요.<br>
+  · 참고용 계산기예요. 정확한 금액은 급여명세서를 확인하세요.
+</section>
+<footer>만든 사람: <a href="https://blog.naver.com/arthas530" target="_blank" rel="noopener">연필 차장의 행복 계산 일지</a></footer>
+</main>
+<script src="../lib/tax2026.js"></script><script src="../lib/common.js"></script>
+<script>
+const ids=['m','nt','dep','kid'];
+function render(){
+  const monthly=U.num('m')*1e4, nontax=U.num('nt')*1e4, dep=+U.$('dep').value, kid=Math.min(+U.$('kid').value,dep-1);
+  if(!monthly){U.$('net').textContent='0원';U.$('sub').textContent='월급을 입력하세요.';U.$('tbl').innerHTML='';U.$('tip').innerHTML='';U.sync(ids);return}
+  const r=Tax2026.takeHome({monthly,nontax,dependents:dep,kids8:kid});
+  U.$('net').textContent=U.won(r.net);
+  U.$('sub').textContent=`공제 합계 ${U.won(r.deduct)} · 연 실수령 약 ${U.man(r.net*12)}`;
+  U.$('tbl').innerHTML=`<tr><td>국민연금</td><td>${U.won(r.ins.np)}</td></tr><tr><td>건강보험</td><td>${U.won(r.ins.hi)}</td></tr>
+  <tr><td>장기요양보험</td><td>${U.won(r.ins.ltc)}</td></tr><tr><td>고용보험</td><td>${U.won(r.ins.ei)}</td></tr>
+  <tr><td>소득세</td><td>${U.won(r.incomeTax)}</td></tr><tr><td>지방소득세</td><td>${U.won(r.localTax)}</td></tr>`;
+  const old=Math.floor(Math.min(Math.max(monthly-nontax,410000),6590000)*0.045/10)*10;
+  U.$('tip').innerHTML=`<div class="boost">국민연금 요율이 9%→9.5%로 오르면서 이 월급은 매달 <b>${U.won(r.ins.np-old)}</b>을 더 내요. 대신 나중에 받는 연금 계산에도 반영돼요.</div>`;
+  U.sync(ids);
+}
+U.bind(ids,render);U.share('2026 월급 실수령액 계산기','국민연금 9.5% 반영, 내 실수령액은?');render();
+</script></body></html>
