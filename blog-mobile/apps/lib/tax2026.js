@@ -10,7 +10,7 @@
     stdCredit: 130000,                            // 표준세액공제
     local: 0.1,                                   // 지방소득세
   };
-  const floor10 = v => Math.floor(v / 10) * 10;
+  const floor10 = v => Math.floor(Math.round(v * 100) / 1000) * 10;   // 부동소수 오차(29,699.999…) 보정 후 10원 미만 절사
 
   function insurance(monthlyTaxable) {
     const npBase = Math.min(Math.max(monthlyTaxable, R.npMin), R.npMax);

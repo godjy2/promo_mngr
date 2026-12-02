@@ -1,0 +1,11 @@
+{
+  "name": "promo-mngr",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/tax2026.test.js",
+    "smoke": "node tests/smoke.js"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}
